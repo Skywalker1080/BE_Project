@@ -1,0 +1,116 @@
+{
+  "meta": {
+    "created": "2026-05-08T11:50:27",
+    "port": "COM5",
+    "frame_count": 10,
+    "joints": [
+      "base",
+      "shoulder",
+      "elbow",
+      "wrist",
+      "gripper"
+    ]
+  },
+  "frames": [
+    {
+      "timestamp": "2026-05-08T11:48:09.227",
+      "angles": {
+        "base": 90,
+        "shoulder": 90,
+        "elbow": 90,
+        "wrist": 90,
+        "gripper": 90
+      }
+    },
+    {
+      "timestamp": "2026-05-08T11:48:50.103",
+      "angles": {
+        "base": 135,
+        "shoulder": 115,
+        "elbow": 0,
+        "wrist": 65,
+        "gripper": 90
+      }
+    },
+    {
+      "timestamp": "2026-05-08T11:48:54.090",
+      "angles": {
+        "base": 135,
+        "shoulder": 115,
+        "elbow": 0,
+        "wrist": 65,
+        "gripper": 32
+      }
+    },
+    {
+      "timestamp": "2026-05-08T11:49:02.286",
+      "angles": {
+        "base": 135,
+        "shoulder": 115,
+        "elbow": 0,
+        "wrist": 65,
+        "gripper": 90
+      }
+    },
+    {
+      "timestamp": "2026-05-08T11:49:13.154",
+      "angles": {
+        "base": 135,
+        "shoulder": 85,
+        "elbow": 15,
+        "wrist": 65,
+        "gripper": 90
+      }
+    },
+    {
+      "timestamp": "2026-05-08T11:49:33.284",
+      "angles": {
+        "base": 65,
+        "shoulder": 70,
+        "elbow": 5,
+        "wrist": 65,
+        "gripper": 90
+      }
+    },
+    {
+      "timestamp": "2026-05-08T11:49:59.004",
+      "angles": {
+        "base": 60,
+        "shoulder": 105,
+        "elbow": 0,
+        "wrist": 65,
+        "gripper": 90
+      }
+    },
+    {
+      "timestamp": "2026-05-08T11:50:08.994",
+      "angles": {
+        "base": 60,
+        "shoulder": 105,
+        "elbow": 0,
+        "wrist": 55,
+        "gripper": 32
+      }
+    },
+    {
+      "timestamp": "2026-05-08T11:50:13.639",
+      "angles": {
+        "base": 60,
+        "shoulder": 105,
+        "elbow": 0,
+        "wrist": 55,
+        "gripper": 90
+      }
+    },
+    {
+      "timestamp": "2026-05-08T11:50:18.104",
+      "angles": {
+        "base": 90,
+        "shoulder": 90,
+        "elbow": 90,
+        "wrist": 90,
+        "gripper": 90
+      }
+    }
+  ]
+}

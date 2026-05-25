@@ -1,128 +1,107 @@
-# 🤖 Voice-Controlled 5-DOF Arm Agent
+# Ollama Voice/Text 5-DOF Arm Agent
 
-A Gemini AI-powered voice control system for your ESP32 robotic arm. Give commands in natural language and the agent executes them!
+Ollama can control the ESP32 robotic arm through local Python tools. It can play recorded sessions and move individual joints.
 
 ## Setup
 
-### 1. Install Dependencies
+Install dependencies:
+
 ```bash
 pip install -r requirements_agent.txt
 ```
 
-### 2. System Requirements
-- **Microphone** — for voice input
-- **Speakers** — for TTS feedback
-- **Google Gemini API Key** — already configured in `arm_agent.py`
+Create `.env` in this folder:
 
-### 3. First Run
-```bash
-python arm_agent.py
+```env
+ESP32_PORT=COM5
+OLLAMA_URL=http://localhost:11434
+OLLAMA_MODEL=gemma4:31b-cloud
 ```
 
-The agent will start listening for voice commands.
+Install and start Ollama, then pull a model:
 
----
+```bash
+ollama pull gemma4:31b-cloud
+ollama serve
+```
 
-## How It Works
+## Run
 
-1. **Voice Input** — Say a command (e.g., "Hi to the robot")
-2. **Gemini Processing** — AI understands intent and picks the right session
-3. **Tool Execution** — Calls `arm_controller.py` to play the session
-4. **Voice Feedback** — Agent speaks the result back to you
+Voice mode:
 
----
+```bash
+python arm_agent.py --port COM5
+```
+
+Text mode:
+
+```bash
+python arm_agent.py --port COM5 --text
+```
+
+Choose another local model:
+
+```bash
+python arm_agent.py --text --model qwen2.5
+```
+
+Safe dry run:
+
+```bash
+python arm_agent.py --text --dry-run
+```
+
+## Web Dashboard
+
+Start the local browser dashboard:
+
+```bash
+python arm_web.py --dry-run
+```
+
+Open:
+
+```text
+http://127.0.0.1:8765/
+```
+
+For live arm control:
+
+```bash
+python arm_web.py --port COM5
+```
 
 ## Available Tools
 
-| Tool | Description | Example |
-|------|-------------|---------|
-| `play_arm_session` | Execute a recorded session | "Play the hi session" |
-| `list_arm_sessions` | Show available sessions | "What can you do?" |
-| `get_arm_status` | Check arm status | "Are you ready?" |
+| Tool | What it does | Example prompt |
+| --- | --- | --- |
+| `move_joint` | Moves one joint to an exact angle | `Move wrist to 110 degrees` |
+| `move_joint_delta` | Moves one joint relative to now | `Raise shoulder 10 degrees` |
+| `home_arm` | Moves all joints to home | `Go home` |
+| `play_arm_session` | Plays a recorded JSON session | `Play session.json` |
+| `list_arm_sessions` | Lists available sessions | `What sessions do you have?` |
+| `get_arm_status` | Shows port, mode, pose, sessions | `Are you ready?` |
 
----
+Joint names are `base`, `shoulder`, `elbow`, `wrist`, and `gripper`.
 
-## Recording New Sessions
+## Recording Sessions
 
-First, record a session with the controller:
+Record with the controller:
 
 ```bash
 python arm_controller.py control --port COM5 --record my_action.json
 ```
 
-Then reference it in voice commands:
-```
-"Play my_action"
-```
+Then ask the agent:
 
----
-
-## Example Commands
-
-- **"Hi to the robot"** → Plays `session.json` greeting
-- **"Wave your arm"** → Looks for `wave_session.json`
-- **"What sessions do you have?"** → Lists available recordings
-- **"Show me what you can do"** → Recommends actions
-- **"Quit"** → Stops the agent
-
----
-
-## Troubleshooting
-
-### Microphone not working
-- Check `Settings → Privacy → Microphone` (Windows)
-- Install PyAudio: `pip install pyaudio`
-
-### No arm response
-- Verify ESP32 is on COM5 (or update `ESP32_PORT` in script)
-- Run `python arm_controller.py ports` to check
-- Ensure `session.json` exists in the directory
-
-### Speech recognition fails
-- Speak clearly and wait for "Listening..." prompt
-- Reduce background noise
-- Check internet connection (Google Speech-to-Text requires it)
-
-### TTS not working
-- TTS is optional; the agent still works without it
-- Try: `pip install --upgrade pyttsx3`
-
----
-
-## API Key Security
-
-The Gemini API key is embedded in `arm_agent.py`. For production, consider:
-
-```python
-# Better approach: use .env file
-from dotenv import load_dotenv
-load_dotenv()
-GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
+```text
+Play my_action.json
 ```
 
-Then create `.env`:
-```
-GEMINI_API_KEY=your_key_here
-```
+## Notes
 
----
-
-## Architecture
-
-```
-User Voice Input
-    ↓
-speech_recognition (Google STT)
-    ↓
-Gemini LLM (processes intent)
-    ↓
-Tool Selection (play_session, list, status)
-    ↓
-arm_controller.py execution
-    ↓
-pyttsx3 (TTS feedback)
-    ↓
-User hears response
-```
-
-Enjoy your voice-controlled robot!
+- No cloud LLM API key is required. The agent calls your local Ollama server.
+- Use an Ollama model with tool-calling support for best results.
+- Use `--dry-run` before live testing new prompts.
+- The agent clamps joint commands to the safe ranges in `arm_controller.py`.
+- If the microphone is unreliable, use `--text`.

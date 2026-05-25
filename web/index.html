@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Arm Console</title>
+    <link rel="stylesheet" href="/styles.css">
+  </head>
+  <body>
+    <main class="shell">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">ESP32 5-DOF control</p>
+          <h1>Arm Console</h1>
+        </div>
+        <div class="status-stack">
+          <span id="modeBadge" class="badge">Checking</span>
+          <span id="portBadge" class="muted">Port</span>
+        </div>
+      </header>
+
+      <section class="prompt-band">
+        <div class="prompt-copy">
+          <p class="eyebrow">Ollama agent</p>
+          <h2>Tell the arm what to do</h2>
+          <p>Use natural language for actions, or adjust each joint directly below.</p>
+        </div>
+        <form id="promptForm" class="prompt-form">
+          <input id="promptInput" type="text" autocomplete="off" placeholder="Move wrist up 10 degrees, then close the gripper">
+          <button type="submit">Run Prompt</button>
+        </form>
+      </section>
+
+      <section class="grid">
+        <div class="panel joint-panel">
+          <div class="panel-head">
+            <div>
+              <p class="eyebrow">Manual control</p>
+              <h2>Joints</h2>
+            </div>
+            <button id="homeBtn" class="ghost-btn" type="button">Home</button>
+          </div>
+          <div id="jointList" class="joint-list"></div>
+        </div>
+
+        <aside class="side-stack">
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <p class="eyebrow">Recorded moves</p>
+                <h2>Sessions</h2>
+              </div>
+              <button id="refreshBtn" class="icon-btn" type="button" title="Refresh sessions">Refresh</button>
+            </div>
+            <div id="sessionList" class="session-list"></div>
+          </div>
+
+          <div class="panel">
+            <p class="eyebrow">Camera</p>
+            <h2>ESP32-CAM</h2>
+            <p class="panel-text">Connect to the ESP32-CAM WiFi access point, then open the camera feed.</p>
+            <a id="cameraLink" class="link-btn" href="http://192.168.4.1/" target="_blank" rel="noreferrer">Open Camera Feed</a>
+          </div>
+        </aside>
+      </section>
+
+      <section class="panel log-panel">
+        <div class="panel-head">
+          <div>
+            <p class="eyebrow">Activity</p>
+            <h2>Command Log</h2>
+          </div>
+          <button id="clearLogBtn" class="ghost-btn" type="button">Clear</button>
+        </div>
+        <div id="log" class="log"></div>
+      </section>
+    </main>
+
+    <script src="/app.js"></script>
+  </body>
+</html>

@@ -1,0 +1,106 @@
+{
+  "meta": {
+    "created": "2026-05-08T11:46:13",
+    "port": "COM5",
+    "frame_count": 9,
+    "joints": [
+      "base",
+      "shoulder",
+      "elbow",
+      "wrist",
+      "gripper"
+    ]
+  },
+  "frames": [
+    {
+      "timestamp": "2026-05-08T11:44:37.488",
+      "angles": {
+        "base": 155,
+        "shoulder": 30,
+        "elbow": 170,
+        "wrist": 70,
+        "gripper": 32
+      }
+    },
+    {
+      "timestamp": "2026-05-08T11:44:42.757",
+      "angles": {
+        "base": 155,
+        "shoulder": 30,
+        "elbow": 170,
+        "wrist": 70,
+        "gripper": 90
+      }
+    },
+    {
+      "timestamp": "2026-05-08T11:45:11.511",
+      "angles": {
+        "base": 155,
+        "shoulder": 45,
+        "elbow": 100,
+        "wrist": 70,
+        "gripper": 90
+      }
+    },
+    {
+      "timestamp": "2026-05-08T11:45:34.781",
+      "angles": {
+        "base": 175,
+        "shoulder": 70,
+        "elbow": 65,
+        "wrist": 70,
+        "gripper": 90
+      }
+    },
+    {
+      "timestamp": "2026-05-08T11:45:40.377",
+      "angles": {
+        "base": 180,
+        "shoulder": 70,
+        "elbow": 0,
+        "wrist": 70,
+        "gripper": 90
+      }
+    },
+    {
+      "timestamp": "2026-05-08T11:45:46.675",
+      "angles": {
+        "base": 65,
+        "shoulder": 75,
+        "elbow": 0,
+        "wrist": 70,
+        "gripper": 90
+      }
+    },
+    {
+      "timestamp": "2026-05-08T11:45:51.365",
+      "angles": {
+        "base": 65,
+        "shoulder": 100,
+        "elbow": 0,
+        "wrist": 70,
+        "gripper": 90
+      }
+    },
+    {
+      "timestamp": "2026-05-08T11:45:56.168",
+      "angles": {
+        "base": 65,
+        "shoulder": 100,
+        "elbow": 0,
+        "wrist": 70,
+        "gripper": 45
+      }
+    },
+    {
+      "timestamp": "2026-05-08T11:46:02.227",
+      "angles": {
+        "base": 90,
+        "shoulder": 90,
+        "elbow": 90,
+        "wrist": 90,
+        "gripper": 90
+      }
+    }
+  ]
+}

@@ -49,7 +49,7 @@ JOINTS = {
     "shoulder": {"channel": 1, "min": 0,  "max": 180, "home": 90},
     "elbow":    {"channel": 2, "min": 0,  "max": 180, "home": 90},
     "wrist":    {"channel": 3, "min": 0,  "max": 180, "home": 90},
-    "gripper":  {"channel": 4, "min": 0,  "max": 90,  "home": 0},
+    "gripper":  {"channel": 4, "min": 32, "max": 90,  "home": 90},
 }
 
 JOINT_KEYS = list(JOINTS.keys())
@@ -159,7 +159,7 @@ class SerialArm:
     def set_joint(self, joint: str, angle: int) -> bool:
         """Clamp angle, update local state, send command. Returns True on success."""
         cfg   = JOINTS[joint]
-        angle = max(cfg["min"], min(cfg["max"], angle))
+        angle = clamp_joint_angle(joint, angle)
         self.angles[joint] = angle
 
         resp = self._send({"joint": cfg["channel"], "angle": angle})
@@ -198,6 +198,11 @@ def _keys_for(joint: str) -> tuple[str, str]:
             if d > 0: inc = k
             else:     dec = k
     return inc, dec
+
+
+def clamp_joint_angle(joint: str, angle: int) -> int:
+    cfg = JOINTS[joint]
+    return max(cfg["min"], min(cfg["max"], angle))
 
 
 def _joint_lines(arm: SerialArm, last_joint: str) -> list[str]:
@@ -410,13 +415,27 @@ def mode_play(args):
         print(c("  [DRY RUN] — no serial commands\n", "yellow"))
 
     try:
+        current_angles = dict(arm.angles)
         for i, frame in enumerate(frames):
-            angles = frame["angles"]
+            angles = {
+                joint: clamp_joint_angle(joint, int(angle))
+                for joint, angle in frame["angles"].items()
+                if joint in JOINTS
+            }
             ts     = frame.get("timestamp", "")
             print(c(f"  [{i+1:>3}/{len(frames)}]", "yellow"), c(ts, "grey"))
 
+            ok_by_joint = play_smooth_pose(
+                arm,
+                current_angles,
+                angles,
+                step=args.smooth_step,
+                step_delay=args.smooth_delay,
+            )
+            current_angles.update(angles)
+
             for joint, angle in angles.items():
-                ok     = arm.set_joint(joint, int(angle))
+                ok     = ok_by_joint.get(joint, True)
                 status = c("✓", "green") if ok else c("✗", "red")
                 cfg    = JOINTS[joint]
                 pct    = (angle - cfg["min"]) / max(cfg["max"] - cfg["min"], 1)
@@ -430,6 +449,35 @@ def mode_play(args):
         arm.close()
 
     print(c("\n  ✅  Playback complete.\n", "green", "bold"))
+
+
+# ─── Playback smoothing ───────────────────────────────────────────────────────
+
+def play_smooth_pose(arm: SerialArm, start: dict, target: dict, step: int, step_delay: float) -> dict:
+    """Move from start to target through small interpolated angle steps."""
+    joints = [joint for joint in JOINT_KEYS if joint in target]
+    if not joints:
+        return {}
+
+    step = max(step, 1)
+    max_delta = max(abs(int(target[joint]) - int(start.get(joint, arm.angles[joint]))) for joint in joints)
+    steps = max(1, (max_delta + step - 1) // step)
+    ok_by_joint = {joint: True for joint in joints}
+
+    for n in range(1, steps + 1):
+        ratio = n / steps
+        for joint in joints:
+            begin = int(start.get(joint, arm.angles[joint]))
+            end = int(target[joint])
+            angle = round(begin + (end - begin) * ratio)
+            if arm.angles.get(joint) == angle and n < steps:
+                continue
+            ok_by_joint[joint] = arm.set_joint(joint, angle) and ok_by_joint[joint]
+
+        if n < steps and step_delay > 0:
+            time.sleep(step_delay)
+
+    return ok_by_joint
 
 
 # ─── Show mode ────────────────────────────────────────────────────────────────
@@ -491,6 +539,14 @@ def build_parser() -> argparse.ArgumentParser:
     p_play.add_argument(
         "--delay", type=float, default=0.5,
         help="Seconds between frames during playback (default: 0.5)"
+    )
+    p_play.add_argument(
+        "--smooth-step", type=int, default=2,
+        help="Maximum degrees per interpolated playback step (default: 2)"
+    )
+    p_play.add_argument(
+        "--smooth-delay", type=float, default=0.03,
+        help="Seconds between interpolated playback steps (default: 0.03)"
     )
     p_play.add_argument(
         "--dry-run", action="store_true",
